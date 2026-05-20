@@ -207,10 +207,7 @@ static void param_serve_push(csp_packet_t * packet, int send_ack, int version) {
 	param_queue_init(&queue, &packet->data[2], packet->length - 2, packet->length - 2, PARAM_QUEUE_TYPE_SET, version);
 	int result = param_queue_apply(&queue, packet->id.src);
 
-	if ((result != 0) || (send_ack == 0)) {
-		if (result != 0) {
-			printf("Param serve push error, result = %d\n", result);
-		}
+	if (send_ack == 0) {
 		csp_buffer_free(packet);
 		return;
 	}
@@ -219,6 +216,11 @@ static void param_serve_push(csp_packet_t * packet, int send_ack, int version) {
 		csp_buffer_free(packet);
 	} else if (packet->data[1] & PARAM_FLAG_PULLWITHACK) {
 		param_serve_pull_request(packet, 0, 2);
+	} else if (result != 0) {
+		/* Legacy behavior (without PullWithAck) is not to reply, in case of unknown parameters */
+		printf("Param serve push error, result = %d\n", result);
+		csp_buffer_free(packet);
+		return;
 	} else {
 		/* Send ack */
 		packet->data[0] = PARAM_PUSH_RESPONSE;
