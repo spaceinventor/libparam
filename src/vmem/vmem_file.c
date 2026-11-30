@@ -30,13 +30,14 @@ void vmem_file_init(const vmem_t * vmem) {
 	}
 }
 
-void vmem_file_read(const vmem_t * vmem, uint64_t addr, void * dataout, uint32_t len) {
+int vmem_file_read(const vmem_t * vmem, uint64_t addr, void * dataout, uint32_t len) {
 	vmem_file_driver_t *driver = (vmem_file_driver_t *) vmem->driver;
 	vmem_file_init(vmem);
 	memcpy(dataout, (void*)((intptr_t)driver->physaddr + addr), len);
+	return 0;
 }
 
-void vmem_file_write(const vmem_t * vmem, uint64_t addr, const void * datain, uint32_t len) {
+int vmem_file_write(const vmem_t * vmem, uint64_t addr, const void * datain, uint32_t len) {
 	vmem_file_driver_t *driver = (vmem_file_driver_t *) vmem->driver;
 	memcpy((void *)((intptr_t)driver->physaddr + addr), datain, len);
 	vmem_file_init(vmem);
@@ -48,6 +49,7 @@ void vmem_file_write(const vmem_t * vmem, uint64_t addr, const void * datain, ui
 		fflush(driver->stream);
 		(void) written;
 	}
+	return 0;
 }
 
 static void vmem_file_vaddr_init(const vmem_t * vmem) {
@@ -64,7 +66,7 @@ static void vmem_file_vaddr_init(const vmem_t * vmem) {
 	}
 }
 
-void vmem_file_vaddr_read(const vmem_t * vmem, uint64_t addr, void * dataout, uint32_t len) {
+int vmem_file_vaddr_read(const vmem_t * vmem, uint64_t addr, void * dataout, uint32_t len) {
 	vmem_file_vaddr_driver_t *driver = (vmem_file_vaddr_driver_t *) vmem->driver;
 	vmem_file_vaddr_init(vmem);
 	if(driver->stream ) {
@@ -73,9 +75,10 @@ void vmem_file_vaddr_read(const vmem_t * vmem, uint64_t addr, void * dataout, ui
 	    res = fread(dataout, len, 1, driver->stream);
 		(void)res;
 	}
+	return 0;
 }
 
-void vmem_file_vaddr_write(const vmem_t * vmem, uint64_t addr, const void * datain, uint32_t len) {
+int vmem_file_vaddr_write(const vmem_t * vmem, uint64_t addr, const void * datain, uint32_t len) {
 	vmem_file_vaddr_driver_t *driver = (vmem_file_vaddr_driver_t *) vmem->driver;
 	vmem_file_vaddr_init(vmem);
 	if(driver->stream ) {
@@ -86,4 +89,5 @@ void vmem_file_vaddr_write(const vmem_t * vmem, uint64_t addr, const void * data
 		fflush(driver->stream);
 		(void) written;
 	}
+	return 0;
 }
