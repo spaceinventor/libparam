@@ -92,30 +92,27 @@ void vmem_server_handler(csp_conn_t * conn)
 	 */
 	if (type == VMEM_SERVER_DOWNLOAD || type == VMEM_SERVER_CALCULATE_CRC32) {
 
-		uint64_t length;
+		uint32_t length;
 		uint64_t address;
 		uint16_t mtu = VMEM_SERVER_MTU;
-		const uint16_t mtu_max = CSP_BUFFER_SIZE - sizeof(csp_crc32_t) - 5; /* 5 bytes for RDP header */
-		
-		if (request->version == 3) {
-			address = be64toh(request->data3.address);
-			length = be64toh(request->data3.length);
-			if (packet->length > offsetof(vmem_request_t, data3.mtu)) {
-				mtu = be16toh(request->data3.mtu);
-				if (mtu == 0 || mtu > CSP_BUFFER_SIZE) {
-					mtu = CSP_BUFFER_SIZE;
-				}
-			}
-		} else if (request->version == 2) {
+		const uint16_t MTU_MAX = CSP_BUFFER_SIZE - sizeof(csp_crc32_t) - 5; /* 5 bytes for RDP header */
+
+		if (request->version == 2) {
 			address = be64toh(request->data2.address);
 			length = be32toh(request->data2.length);
-		} else {
+			if (packet->length == sizeof(vmem_request_t)) { /* For backwards compatibility, check if packet contains mtu */
+				mtu = be16toh(request->data2.mtu);
+			}
+		} else if (request->version == 1) {
 			address = be32toh(request->data.address);
 			length = be32toh(request->data.length);
+		} else {
+			address = 0;
+			length = 0;
 		}
 
-		if (mtu > mtu_max) {
-			mtu = mtu_max;
+		if (mtu == 0 || mtu > MTU_MAX) {
+			mtu = VMEM_SERVER_MTU;
 		}
 
 		//printf("Download from:");
@@ -138,7 +135,9 @@ void vmem_server_handler(csp_conn_t * conn)
 				packet->length = VMEM_MIN(mtu, length - count);
 
 				/* Get data */
-				vmem_read(packet->data, address + count, packet->length);
+				if (vmem_read(packet->data, address + count, packet->length) < 0) {
+					break;
+				}
 
 				/* Increment */
 				count += packet->length;
@@ -164,34 +163,59 @@ void vmem_server_handler(csp_conn_t * conn)
 	/**
 	 * UPLOAD
 	 */
-	} else if (request->type == VMEM_SERVER_UPLOAD) {
+	} else if (type == VMEM_SERVER_UPLOAD) {
 
 		uint64_t address;
-		
-		if (request->version == 2) {
+		uint32_t length;
+		int32_t result = 0;
+
+		if (request->version == 2 || request->version == 4) {
 			address = be64toh(request->data2.address);
-		} else {
+			length = be32toh(request->data2.length);
+		} else if (request->version == 1) {
 			address = be32toh(request->data.address);
+			length = be32toh(request->data.length);
+		} else {
+			address = 0;
+			length = 0;
+			result = -1;
 		}
 		csp_buffer_free(packet);
 
 		uint32_t count = 0;
-		while((packet = csp_read(conn, VMEM_SERVER_TIMEOUT)) != NULL) {
+		while (count < length && (packet = csp_read(conn, VMEM_SERVER_TIMEOUT)) != NULL) {
 
 			//csp_hex_dump("Upload", packet->data, packet->length);
 
 			/* Put data */
-			vmem_write(address + count, packet->data, packet->length);
+			result = vmem_write(address + count, packet->data, packet->length);
+			if (result < 0) {
+				break;
+			}
 
 			/* Increment */
 			count += packet->length;
 
 			csp_buffer_free(packet);
 		}
-		// Now flush the VMEM cache associated with the address, if any
-		vmem_t *vmem = vmem_vaddr_to_vmem(address);
-		(void)vmem_flush(vmem);
 
+		if (result == 0) {
+			// Now flush the VMEM cache associated with the address, if any
+			vmem_t *vmem = vmem_vaddr_to_vmem(address);
+			result = vmem_flush(vmem);
+		}
+
+		if (request->version == 4) {
+			packet = csp_buffer_get(0);
+			if (packet) {
+				vmem_upload_response_t *rsp = (vmem_upload_response_t *)packet->data;
+				rsp->result = result;
+				rsp->count = count;
+
+				packet->length = sizeof(vmem_upload_response_t);
+				csp_send(conn, packet);
+			}
+		}
 	} else if (request->type == VMEM_SERVER_LIST) {
 
 		if (request->version == 1) {
