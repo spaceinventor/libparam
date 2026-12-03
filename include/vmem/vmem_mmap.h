@@ -24,13 +24,13 @@ int vmem_mmap_write(vmem_t * vmem, uint64_t addr, const void * datain, uint32_t 
 	__attribute__((used)) \
 	vmem_t vmem_mmap_##name_in = { \
 		.type = VMEM_TYPE_FILE, \
-		.name = strname, \
-		.size = size_in, \
 		.read = vmem_mmap_read, \
 		.write = vmem_mmap_write, \
-		.driver = &vmem_mmap_##name_in##_driver, \
 		.vaddr = 0, \
+		.size = size_in, \
+		.name = strname, \
 		.ack_with_pull = 1, \
+		.driver = &vmem_mmap_##name_in##_driver, \
 	};
 
 /// Helper macro to help reference the vmem_t variable created behind the scene by the VMEM_DEFINE_MMAP macro above

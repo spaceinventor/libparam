@@ -47,13 +47,13 @@ int vmem_file_write(vmem_t * vmem, uint64_t addr, const void * datain, uint32_t 
  	__attribute__((used)) \
 	vmem_t vmem_##name_in = { \
 		.type = VMEM_TYPE_FILE, \
-		.name = strname, \
-		.size = size_in, \
 		.read = vmem_file_read, \
 		.write = vmem_file_write, \
-		.driver = &vmem_##name_in##_driver, \
 		VMEM_FILE_VADDR_INITIALIZER(name_in), \
+		.size = size_in, \
+		.name = strname, \
 		.ack_with_pull = 1, \
+		.driver = &vmem_##name_in##_driver, \
 	};
 
 #define VMEM_DEFINE_FILE_VADDR(name_in, strname, filename_in, size_in, fixed_vaddr) \
@@ -67,13 +67,13 @@ int vmem_file_write(vmem_t * vmem, uint64_t addr, const void * datain, uint32_t 
  	__attribute__((used)) \
 	vmem_t vmem_##name_in = { \
 		.type = VMEM_TYPE_FILE, \
-		.name = strname, \
-		.size = size_in, \
 		.read = vmem_file_read, \
 		.write = vmem_file_write, \
-		.driver = &vmem_##name_in##_driver, \
 		.vaddr = (uint64_t)fixed_vaddr, \
+		.size = size_in, \
+		.name = strname, \
 		.ack_with_pull = 1, \
+		.driver = &vmem_##name_in##_driver, \
 	};
 
 #endif /* LIB_PARAM_INCLUDE_VMEM_VMEM_FILE_H_ */

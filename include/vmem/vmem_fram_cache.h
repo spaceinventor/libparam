@@ -32,13 +32,13 @@ typedef struct {
 	__attribute__((used)) \
 	vmem_t vmem_##name_in = { \
 		.type = VMEM_TYPE_FRAM_CACHE, \
-		.name = strname, \
-		.size = size_in, \
 		.read = vmem_fram_cache_read, \
 		.write = vmem_fram_cache_write, \
-		.driver = &vmem_##name_in##_driver, \
 		.vaddr = _vaddr, \
+		.size = size_in, \
+		.name = strname, \
 		.ack_with_pull = 1, \
+		.driver = &vmem_##name_in##_driver, \
 	};
 
 int vmem_fram_cache_read(vmem_t * vmem, uint64_t addr, void * dataout, uint32_t len);
