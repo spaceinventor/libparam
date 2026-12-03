@@ -141,6 +141,7 @@ typedef struct param_s {
 	uint16_t _node_##_name = 0; \
 	__attribute__((section("param"))) \
 	__attribute__((used, no_reorder)) \
+	__attribute__((aligned(__alignof__(param_t)))) \
 	param_t _name = { \
 		.vmem = NULL, \
 		.node = &_node_##_name, \
@@ -164,6 +165,7 @@ typedef struct param_s {
 	uint16_t _node_##_name = 0; \
 	__attribute__((section("param"))) \
 	__attribute__((used, no_reorder)) \
+	__attribute__((aligned(__alignof__(param_t)))) \
 	param_t _name = { \
 		.node = &_node_##_name, \
 		.id = _id, \
@@ -188,6 +190,7 @@ typedef struct param_s {
 	csp_timestamp_t _timestamp_##_name = { .tv_sec = 0, .tv_nsec = 0 }; \
 	__attribute__((section("param"))) \
 	__attribute__((used, no_reorder)) \
+	__attribute__((aligned(__alignof__(param_t)))) \
 	param_t _name = { \
 		.node = _nodeaddr, \
 		.id = _id, \
