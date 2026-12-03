@@ -142,20 +142,20 @@ typedef struct param_s {
 	__attribute__((section("param"))) \
 	__attribute__((used, no_reorder)) \
 	param_t _name = { \
-		.vmem = NULL, \
-		.node = &_node_##_name, \
 		.id = _id, \
+		.node = &_node_##_name, \
 		.type = _type, \
-		.name = #_name, \
-		.array_size = _array_count < 1 ? 1 : _array_count, \
-		.array_step = _array_step, \
 		.mask = _flags, \
+		.name = #_name, \
 		.unit = _unit, \
-		.callback = _callback, \
-		.timestamp = &_timestamp_##_name, \
+		.docstr = _docstr, \
 		.addr = (void *)(_physaddr), \
 		.vaddr = 0, \
-		.docstr = _docstr, \
+		.vmem = NULL, \
+		.array_size = _array_count < 1 ? 1 : _array_count, \
+		.array_step = _array_step, \
+		.callback = _callback, \
+		.timestamp = &_timestamp_##_name, \
 	}
 
 #define PARAM_DEFINE_STATIC_VMEM(_id, _name, _type, _array_count, _array_step, _flags, _callback, _unit, _vmem_name, _vmem_addr, _docstr) \
@@ -165,20 +165,20 @@ typedef struct param_s {
 	__attribute__((section("param"))) \
 	__attribute__((used, no_reorder)) \
 	param_t _name = { \
-		.node = &_node_##_name, \
 		.id = _id, \
+		.node = &_node_##_name, \
 		.type = _type, \
-		.name = #_name, \
-		.array_size = _array_count < 1 ? 1 : _array_count, \
-		.array_step = _array_step, \
 		.mask = _flags, \
-		.callback = _callback, \
-		.timestamp = &_timestamp_##_name, \
+		.name = #_name, \
 		.unit = _unit, \
+		.docstr = _docstr, \
 		.addr = NULL, \
 		.vaddr = _vmem_addr, \
 		.vmem = &vmem_##_vmem_name, \
-		.docstr = _docstr, \
+		.array_size = _array_count < 1 ? 1 : _array_count, \
+		.array_step = _array_step, \
+		.callback = _callback, \
+		.timestamp = &_timestamp_##_name, \
 	}
 
 #define PARAM_REMOTE_NODE_IGNORE 16382
@@ -189,18 +189,18 @@ typedef struct param_s {
 	__attribute__((section("param"))) \
 	__attribute__((used, no_reorder)) \
 	param_t _name = { \
-		.node = _nodeaddr, \
 		.id = _id, \
+		.node = _nodeaddr, \
 		.type = _type, \
-		.array_size = _array_count < 1 ? 1 : _array_count, \
-		.array_step = _array_step, \
-		.name = (char *) #_name, \
 		.mask = _flags | PM_REMOTE, \
+		.name = (char *) #_name, \
+		.docstr = _docstr, \
 		.addr = _physaddr, \
 		.vaddr = 0, \
 		.vmem = NULL, \
+		.array_size = _array_count < 1 ? 1 : _array_count, \
+		.array_step = _array_step, \
 		.timestamp = &_timestamp_##_name, \
-		.docstr = _docstr, \
 	};
 
 #define PARAM_DEFINE_REMOTE_DYNAMIC(_id, _name, _node, _type, _array_count, _array_step, _flags, _physaddr, _docstr) \
@@ -208,18 +208,18 @@ typedef struct param_s {
 	csp_timestamp_t _timestamp_##_name = { .tv_sec = 0, .tv_nsec = 0 }; \
 	uint16_t _node_##_name = _node; \
 	param_t _name = { \
-		.node = &_node_##_name, \
 		.id = _id, \
+		.node = &_node_##_name, \
 		.type = _type, \
-		.array_size = _array_count < 1 ? 1 : _array_count, \
-		.array_step = _array_step, \
-		.name = (char *) #_name, \
 		.mask = _flags | PM_REMOTE, \
+		.name = (char *) #_name, \
+		.docstr = _docstr, \
 		.addr = _physaddr, \
 		.vaddr = 0, \
 		.vmem = NULL, \
+		.array_size = _array_count < 1 ? 1 : _array_count, \
+		.array_step = _array_step, \
 		.timestamp = &_timestamp_##_name, \
-		.docstr = _docstr, \
 	};
 
 /* Native getter functions, will return native types */
