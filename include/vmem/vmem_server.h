@@ -44,7 +44,7 @@ typedef struct {
 		vmem_request_hdr_t hdr;
 	};
 	union {
-		uint8_t body[0];
+		uint8_t body[];
 		struct {
 			uint32_t address;
 			uint32_t length;

@@ -2,6 +2,7 @@
 
 #include <objstore/objstore.h>
 
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -22,9 +23,6 @@ static uint8_t _make_checksum(vmem_t * vmem, int offset, int length) {
 }
 
 static int _valid_checksum(vmem_t * vmem, int offset, uint16_t length, uint8_t checksum) {
-    if (length < 0)
-        return 0;
-    
     uint8_t temp_checksum = _make_checksum(vmem, offset, length);
 
     if (checksum == temp_checksum) {
@@ -84,7 +82,7 @@ int objstore_alloc(vmem_t * vmem, int length, int verbose) {
     uint8_t sync_status = 0;
     int counter = 0;
 
-    for (int i = 0; i < vmem->size; i++) {
+    for (uint64_t i = 0; i < vmem->size; i++) {
         uint8_t data;
         vmem->read(vmem, i, &data, sizeof(data));
 
@@ -121,7 +119,7 @@ int objstore_alloc(vmem_t * vmem, int length, int verbose) {
             counter++;
             if ( counter == (length+OBJ_HEADER_LENGTH+1) ) {
                 if (verbose)
-                    printf("Found room for %u bytes plus overhead starting at offset %u\n", length, i-(length+OBJ_HEADER_LENGTH));
+                    printf("Found room for %u bytes plus overhead starting at offset %"PRIu64"\n", length, i-(length+OBJ_HEADER_LENGTH));
                 
                 // todo: Lock the allocated piece of memory
                 return i-(length+OBJ_HEADER_LENGTH);
@@ -135,7 +133,7 @@ int objstore_alloc(vmem_t * vmem, int length, int verbose) {
 int objstore_scan(vmem_t * vmem, objstore_scan_callback_f callback, int verbose, void * ctx) {
     uint8_t sync_status = 0;
     
-    for (int i = 0; i < vmem->size; i++) {
+    for (uint64_t i = 0; i < vmem->size; i++) {
         uint8_t data;
         vmem->read(vmem, i, &data, sizeof(data));
 

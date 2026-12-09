@@ -18,7 +18,7 @@
 
 param_t * param_list_from_line(const char * line) {
 
-	char name[35] = {};
+	char name[35] = {0};
 	unsigned int id, type, mask, node;
 	int size;
 	int scanned = sscanf(line, "%u,%u,%35[^,],%u,%d,%x%*s", &node, &id, name, &type, &size, &mask);
@@ -42,7 +42,7 @@ param_t * param_list_from_line(const char * line) {
 
 static void param_list_from_string(FILE *stream) {
 
-	char line[100] = {};
+	char line[100] = {0};
 	while(fgets(line, 100, stream) != NULL) {
 		param_list_from_line(line);
 	}
@@ -51,7 +51,7 @@ static void param_list_from_string(FILE *stream) {
 static void param_list_to_string(FILE * stream, int node_filter) {
 
 	param_t * param;
-	param_list_iterator i = {};
+	param_list_iterator i = {0};
 	while ((param = param_list_iterate(&i)) != NULL) {
 
 		if ((node_filter >= 0) && (*param->node != node_filter))

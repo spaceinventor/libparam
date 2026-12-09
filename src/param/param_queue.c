@@ -147,7 +147,7 @@ int param_queue_apply_w_callback(param_queue_t *queue, int host, param_decode_ca
 	    		}
     			break;
     		case mpack_type_array:
-    			for (int i = 0; i < tag.v.n; i++) {
+    			for (uint32_t i = 0; i < tag.v.n; i++) {
 					mpack_read_tag(&reader);
 					if (mpack_reader_error(&reader) != mpack_ok) {
 						valid = false;

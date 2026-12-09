@@ -162,7 +162,7 @@ static void param_serve_pull_request(csp_packet_t * request, int all, int versio
 
 		/* Loop the full parameter list */
 		param_t * param;
-		param_list_iterator i = {};
+		param_list_iterator i = {0};
 		while ((param = param_list_iterate(&i)) != NULL) {
 			if (param->mask & PM_HIDDEN) {
 				continue;
@@ -261,9 +261,9 @@ void param_serve(csp_packet_t * packet) {
 		case PARAM_PUSH_REQUEST_V2_HWID: {
 
 			/* Strip hwid off the end */
-			uint32_t hwid;
-			memcpy(&hwid, &packet->data[packet->length-sizeof(uint32_t)], sizeof(uint32_t));
-			packet->length -= sizeof(uint32_t);
+			int32_t hwid;
+			memcpy(&hwid, &packet->data[packet->length-sizeof(int32_t)], sizeof(int32_t));
+			packet->length -= sizeof(int32_t);
 
 			//printf("hwid %d\n", hwid);
 			__attribute__((weak)) int serial_get(void);

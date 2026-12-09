@@ -375,7 +375,7 @@ void vmem_server_handler(csp_conn_t * conn)
 static void rparam_list_handler(csp_conn_t * conn)
 {
 	param_t * param;
-	param_list_iterator i = {};
+	param_list_iterator i = {0};
 	while ((param = param_list_iterate(&i)) != NULL) {
 		if (param->mask & PM_HIDDEN) {
 			continue;
@@ -416,6 +416,7 @@ static void rparam_list_handler(csp_conn_t * conn)
 }
 
 void vmem_server_loop(void * param) {
+	(void)param;
 
 	/* Statically allocate a listener socket */
 	static csp_socket_t vmem_server_socket = {0};

@@ -30,7 +30,7 @@
 #endif
 
 #ifdef PARAM_HAVE_SYS_QUEUE
-static SLIST_HEAD(param_list_head_s, param_s) param_list_head = {};
+static SLIST_HEAD(param_list_head_s, param_s) param_list_head = {0};
 #endif
 
 uint8_t param_is_static(param_t * param) {
@@ -141,7 +141,7 @@ int param_list_remove(int node, uint8_t verbose) {
 
 	int count = 0;
 
-	param_list_iterator i = {};
+	param_list_iterator i = {0};
 	param_t * iter_param = param_list_iterate(&i);
 
 	while (iter_param) {
@@ -192,7 +192,7 @@ param_t * param_list_find_id(int node, int id) {
 
 	param_t * found = NULL;
 	param_t * param;
-	param_list_iterator i = {};
+	param_list_iterator i = {0};
 
 	while ((param = param_list_iterate(&i)) != NULL) {
 
@@ -217,7 +217,7 @@ param_t * param_list_find_name(int node, const char * name) {
 
 	param_t * found = NULL;
 	param_t * param;
-	param_list_iterator i = {};
+	param_list_iterator i = {0};
 	while ((param = param_list_iterate(&i)) != NULL) {
 
 		if (*param->node != node)
@@ -236,7 +236,7 @@ param_t * param_list_find_name(int node, const char * name) {
 
 void param_list_print(uint32_t mask, int node, const char * globstr, int verbosity) {
 	param_t * param;
-	param_list_iterator i = {};
+	param_list_iterator i = {0};
 	while ((param = param_list_iterate(&i)) != NULL) {
 		if ((node >= 0) && (*param->node != node)) {
 			continue;
@@ -268,7 +268,7 @@ int param_list_pack(void* buf, int buf_size, int prio_only, int remote_only, int
 	int num_params = 0;
 
 	void* param_packed = buf;
-	param_list_iterator i = {};
+	param_list_iterator i = {0};
 	while ((param = param_list_iterate(&i)) != NULL) {
 		if (prio_only && (param->mask & PM_PRIO_MASK) == 0)
 			continue;
@@ -753,7 +753,7 @@ void param_list_save_wildcard(const char * const filename, int node, int skip_no
     }
 
     param_t * param;
-    param_list_iterator i = {};
+    param_list_iterator i = {0};
     param_t* param_sorted[1024];
     int param_cnt = 0;
 
