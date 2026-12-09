@@ -63,7 +63,7 @@ static int adjust_version(vmem_client_config_t *config, uint64_t address) {
 	return CSP_ERR_NONE;
 }
 
-static int client_download(vmem_client_config_t *config, uint64_t address, uint32_t length, char * dataout) {
+static int64_t client_download(vmem_client_config_t *config, uint64_t address, uint32_t length, char * dataout) {
 
 	uint32_t time_begin = csp_get_ms();
 	abort = 0;
@@ -148,18 +148,19 @@ static int client_download(vmem_client_config_t *config, uint64_t address, uint3
 
 }
 
-int vmem_download(int node, int timeout, uint64_t address, uint32_t length, char * dataout, int version, int use_rdp) {
+int64_t vmem_download(int node, int timeout, uint64_t address, uint32_t length, char * dataout, int version, int use_rdp) {
 	(void)use_rdp;
+	(void)timeout;
 	vmem_client_config_t config = { .node = node, .mtu = VMEM_SERVER_MTU, .cb = vmem_progress_cb, .version = version};
 	return client_download(&config, address, length, dataout);
 }
 
-int vmem_client_download(vmem_client_config_t *config, uint64_t address, uint32_t length, char * dataout) {
+int64_t vmem_client_download(vmem_client_config_t *config, uint64_t address, uint32_t length, char * dataout) {
 
 	return client_download(config, address, length, dataout);
 }
 
-static int client_upload(vmem_client_config_t *config, uint64_t address, char * datain, uint32_t length) {
+static int64_t client_upload(vmem_client_config_t *config, uint64_t address, char * datain, uint32_t length) {
 
 	abort = 0;
 
@@ -243,13 +244,13 @@ static int client_upload(vmem_client_config_t *config, uint64_t address, char * 
 	return count;
 }
 
-int vmem_upload(int node, int timeout, uint64_t address, char * datain, uint32_t length, int version) {
-
+int64_t vmem_upload(int node, int timeout, uint64_t address, char * datain, uint32_t length, int version) {
+	(void)timeout;
 	vmem_client_config_t config = { .node = node, .mtu = VMEM_SERVER_MTU, .cb = vmem_progress_cb, .version = version };
 	return client_upload(&config, address, datain, length);
 }
 
-int vmem_client_upload(vmem_client_config_t *config, uint64_t address, char * datain, uint32_t length) {
+int64_t vmem_client_upload(vmem_client_config_t *config, uint64_t address, char * datain, uint32_t length) {
 
 	return client_upload(config, address, datain, length);
 }
@@ -351,7 +352,7 @@ int vmem_client_find(int node, int timeout, void * dataout, int version, char * 
 		return -1;
 
 	if (version == 3) {
-		vmem_list3_t ret = {};
+		vmem_list3_t ret = {0};
 		for (vmem_list3_t * vmem = (void *)packet->data; (intptr_t)vmem < (intptr_t)packet->data + packet->length; vmem++) {
 			if (strncmp(vmem->name, name, namelen) == 0) {
 				ret.vmem_id = vmem->vmem_id;
@@ -363,7 +364,7 @@ int vmem_client_find(int node, int timeout, void * dataout, int version, char * 
 		}
 		memcpy(dataout, &ret, sizeof(vmem_list3_t));
 	} else if (version == 2) {
-		vmem_list2_t ret = {};
+		vmem_list2_t ret = {0};
 		for (vmem_list2_t * vmem = (void *)packet->data; (intptr_t)vmem < (intptr_t)packet->data + packet->length; vmem++) {
 			if (strncmp(vmem->name, name, namelen) == 0) {
 				ret.vmem_id = vmem->vmem_id;
@@ -375,7 +376,7 @@ int vmem_client_find(int node, int timeout, void * dataout, int version, char * 
 		}
 		memcpy(dataout, &ret, sizeof(vmem_list2_t));
 	} else {
-		vmem_list_t ret = {};
+		vmem_list_t ret = {0};
 		for (vmem_list_t * vmem = (void *)packet->data; (intptr_t)vmem < (intptr_t)packet->data + packet->length; vmem++) {
 			if (strncmp(vmem->name, name, namelen) == 0) {
 				ret.vmem_id = vmem->vmem_id;
