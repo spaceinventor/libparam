@@ -37,6 +37,32 @@ static	int nibble(char c) {
 	return -1;
 }
 
+static void format_float_value(char *out, int len, const char *format, double value)
+{
+	int written = snprintf(out, len, format, value);
+	if (written < 0 || written >= len) {
+		return;
+	}
+
+	char *end = out + strlen(out);
+	char *exponent = strpbrk(out, "eE");
+	if (exponent != NULL) {
+		end = exponent;
+	}
+	char *decimal = memchr(out, '.', (size_t)(end - out));
+	if (decimal == NULL) {
+		return;
+	}
+
+	char *trimmed_end = end;
+	while (trimmed_end > decimal + 2 && trimmed_end[-1] == '0') {
+		trimmed_end--;
+	}
+	if (trimmed_end != end) {
+		memmove(trimmed_end, end, strlen(end) + 1);
+	}
+}
+
 void param_value_str(param_t *param, unsigned int i, char * out, int len)
 {
 	switch (param->type) {
@@ -60,9 +86,9 @@ void param_value_str(param_t *param, unsigned int i, char * out, int len)
 	case PARAM_TYPE_FLOAT: {
 		float val = param_get_float_array(param, i);
 		if ((fabsf(val) < 0.00001) && (val != 0)) {
-			snprintf(out, len, "%e", val);
+			format_float_value(out, len, "%e", val);
 		} else {
-			snprintf(out, len, "%f", val);
+			format_float_value(out, len, "%f", val);
 		}
 		break;
 	}
@@ -70,9 +96,9 @@ void param_value_str(param_t *param, unsigned int i, char * out, int len)
 	case PARAM_TYPE_DOUBLE: {
 		double val = param_get_double_array(param, i);
 		if ((fabs(val) < 0.00001) && (val != 0)) {
-			snprintf(out, len, "%.15e", val);
+			format_float_value(out, len, "%.15e", val);
 		} else {
-			snprintf(out, len, "%.15f", val);
+			format_float_value(out, len, "%.15f", val);
 		}
 		break;
 	}
