@@ -41,5 +41,5 @@ typedef struct {
 		.driver = &vmem_##name_in##_driver, \
 	};
 
-int vmem_fram_cache_read(vmem_t * vmem, uint64_t addr, void * dataout, uint32_t len);
-int vmem_fram_cache_write(vmem_t * vmem, uint64_t addr, const void * datain, uint32_t len);
+int vmem_fram_cache_read(const vmem_t * vmem, uint64_t addr, void * dataout, uint32_t len);
+int vmem_fram_cache_write(const vmem_t * vmem, uint64_t addr, const void * datain, uint32_t len);
