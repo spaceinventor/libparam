@@ -364,8 +364,8 @@ static uint32_t last_periodic;
 
 static struct param_serve_context param_publish_ctx[PARAM_NUM_PUBLISHQUEUES];
 
-__attribute__((weak)) extern param_publish_t * __start_param_publish;
-__attribute__((weak)) extern param_publish_t * __stop_param_publish;
+__attribute__((weak)) extern const param_publish_t * __start_param_publish;
+__attribute__((weak)) extern const param_publish_t * __stop_param_publish;
 
 void param_publish_periodic() {
 
@@ -400,7 +400,7 @@ void param_publish_periodic() {
 		}
 	
 		for (int i = 0; i < (&__stop_param_publish - &__start_param_publish); i++) {
-			param_publish_t * p = (&__start_param_publish)[i];
+			const param_publish_t * p = (&__start_param_publish)[i];
 			if (p->queue == q) {
 				__add(ctx, p->param, -1);
 			}

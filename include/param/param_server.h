@@ -99,12 +99,12 @@ typedef enum {
 } param_publish_id_t;
 
 #define PARAM_ADD_PUBLISH(paramname, queueid) \
-param_publish_t __param_publish_##paramname##queueid = { \
+const param_publish_t __param_publish_##paramname##queueid = { \
 	.param = &paramname, \
 	.queue = queueid, \
 }; \
 __attribute__((section("param_publish"))) \
-param_publish_t const * _param_publish_##paramname##queueid = & __param_publish_##paramname##queueid;
+const param_publish_t * const _param_publish_##paramname##queueid = & __param_publish_##paramname##queueid;
 
 typedef bool (*param_shall_publish_t)(uint8_t queue);
 
