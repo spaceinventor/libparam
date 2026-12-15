@@ -81,7 +81,7 @@ void param_serve(csp_packet_t * packet);
 
 #if PARAM_NUM_PUBLISHQUEUES > 0
 typedef struct param_publish_s {
-	param_t * param;
+	const param_t * param;
 	uint32_t queue;
 } param_publish_t;
 

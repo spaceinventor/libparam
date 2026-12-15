@@ -47,7 +47,7 @@ void param_queue_init(param_queue_t *queue, void *buffer, int buffer_size, int u
 	queue->last_timestamp.tv_nsec = 0;
 }
 
-int param_queue_add(param_queue_t *queue, param_t *param, int offset, void *value) {
+int param_queue_add(param_queue_t *queue, const param_t *param, int offset, void *value) {
 
 	/* Ensure we always send nodeid on the first element of the queue */
 	if (queue->used == 0) {
@@ -100,7 +100,7 @@ int param_queue_apply_w_callback(param_queue_t *queue, int host, param_decode_ca
 			node = host;
 
 		/* Search on the specified node in the request or response */
-		param_t * const param = param_list_find_id(node, id);
+		const param_t * const param = param_list_find_id(node, id);
 
 		if (param) {
 			if ((param->mask & PM_ATOMIC_WRITE) && (atomic_write == 0)) {
@@ -182,7 +182,7 @@ int param_queue_apply_w_callback(param_queue_t *queue, int host, param_decode_ca
 
 /* Default callback for param decoding errors (in `param_queue_apply()`).
 	Can be called by a custom callback, if they also want a print. */
-void param_queue_apply_callback(uint16_t node, uint16_t id, uint8_t severity, param_t * param, void * context) {
+void param_queue_apply_callback(uint16_t node, uint16_t id, uint8_t severity, const param_t * param, void * context) {
 
 	param_queue_apply_context_t * const queue_apply_context = (param_queue_apply_context_t*)context;
 
@@ -265,7 +265,7 @@ void param_queue_print_params(param_queue_t *queue, uint32_t ref_timestamp) {
 				int _id, _node, _offset = -1;
 				csp_timestamp_t _timestamp = { .tv_sec = 0, .tv_nsec = 0 };
 				param_deserialize_id(&_reader, &_id, &_node, &_timestamp, &_offset, queue);
-				param_t * _param = param_list_find_id(_node, _id);
+				const param_t * _param = param_list_find_id(_node, _id);
 				if(queue->type == PARAM_QUEUE_TYPE_SET){
 					mpack_discard(&_reader);
 				}
