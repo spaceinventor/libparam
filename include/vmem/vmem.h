@@ -37,11 +37,11 @@ enum vmem_types{
 
 typedef struct vmem_s {
 	int type;
-	int (*read)(struct vmem_s * vmem, uint64_t addr, void * dataout, uint32_t len);
-	int (*write)(struct vmem_s * vmem, uint64_t addr, const void * datain, uint32_t len);
-	int (*backup)(struct vmem_s * vmem);
-	int (*restore)(struct vmem_s * vmem);
-	int (*flush)(struct vmem_s * vmem);
+	int (*read)(const struct vmem_s * vmem, uint64_t addr, void * dataout, uint32_t len);
+	int (*write)(const struct vmem_s * vmem, uint64_t addr, const void * datain, uint32_t len);
+	int (*backup)(const struct vmem_s * vmem);
+	int (*restore)(const struct vmem_s * vmem);
+	int (*flush)(const struct vmem_s * vmem);
 	/* This anonymous union is needed to be able to handle 64-bit and 32-bit
 	 * systems interchangeably. Since the VMEM backend always expects 64-bit
 	 * vaddr, and we are not able to initialize the 64-bit vaddr field with
@@ -121,21 +121,21 @@ void * vmem_cpy(uint64_t to, uint64_t from, uint32_t size);
  * @return VMEM object for index if found, NULL otherwise
  * @sa vmem_ptr_to_index
  */
-vmem_t * vmem_index_to_ptr(int idx);
+const vmem_t * vmem_index_to_ptr(int idx);
 
 /**
  * @brief Get index of given VMEM object
  * @param vmem pointer to VMEM object to get the index of
  * @return 0-based index of given VMEM object if found, -1 otherwise
  */
-int vmem_ptr_to_index(vmem_t * vmem);
+int vmem_ptr_to_index(const vmem_t * vmem);
 
 /**
  * @brief Return the VMEM object which includes the given vaddr in its address space
  * @param vaddr VMEM virtual address to obtain the VMEM object for
  * @return pointer to valid VMEM object of vaddr if found, NULL otherwise
  */
-vmem_t * vmem_vaddr_to_vmem(uint64_t vaddr);
+const vmem_t * vmem_vaddr_to_vmem(uint64_t vaddr);
 
 /**
  * @todo Document this
@@ -143,7 +143,7 @@ vmem_t * vmem_vaddr_to_vmem(uint64_t vaddr);
  * @param vmem 
  * @return 
  */
-int vmem_flush(vmem_t *vmem);
+int vmem_flush(const vmem_t *vmem);
 
 /**
  * Use this from an APM to register the VMEM objects it may define
@@ -151,16 +151,16 @@ int vmem_flush(vmem_t *vmem);
  * @param start pointer to the first element
  * @param stop pointer to the lasst element
  */
-void vmem_add(vmem_t * start, vmem_t * stop);
+void vmem_add(const vmem_t * start, const vmem_t * stop);
 
 /**
  * @brief linker-generated symbol for the first VMEM element in the linker "vmem" section
  */
-extern vmem_t __start_vmem __attribute__((weak));
+extern const vmem_t __start_vmem __attribute__((weak));
 /**
  * @brief linker-generated symbol for the last VMEM element in the linker "vmem" section
  */
-extern vmem_t __stop_vmem __attribute__((weak));
+extern const vmem_t __stop_vmem __attribute__((weak));
 
 #ifdef __cplusplus
 }

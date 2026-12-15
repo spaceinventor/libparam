@@ -18,7 +18,7 @@ void * vmem_memcpy(void * to, const void * from, uint32_t size) {
 	return vmem_cpy((uint64_t)(uintptr_t)to, (uint64_t)(uintptr_t)from, (uint64_t)size);
 }
 
-void * vmem_write_direct(vmem_t * vmem, uint64_t to, const void * from, uint32_t size) {
+void * vmem_write_direct(const vmem_t * vmem, uint64_t to, const void * from, uint32_t size) {
 
 	/* Write to VMEM */
 	if ((to >= vmem->vaddr) && (to + (uint64_t)size <= vmem->vaddr + vmem->size)) {
@@ -32,7 +32,7 @@ void * vmem_write_direct(vmem_t * vmem, uint64_t to, const void * from, uint32_t
 	return NULL;
 }
 
-void * vmem_read_direct(vmem_t * vmem, void * to, uint64_t from, uint32_t size) {
+void * vmem_read_direct(const vmem_t * vmem, void * to, uint64_t from, uint32_t size) {
 
 	/* Read */
 	if ((from >= vmem->vaddr) && (from + (uint64_t)size <= vmem->vaddr + vmem->size)) {
@@ -47,7 +47,7 @@ void * vmem_read_direct(vmem_t * vmem, void * to, uint64_t from, uint32_t size) 
 }
 
 int vmem_write(uint64_t to, const void * from, uint32_t size) {
-	vmem_t *vmem;
+	const vmem_t *vmem;
 	int result = VMEM_ERR_VMEMNOTFOUND;
 	vmem_iter_t start = {0};
 	for (vmem_iter_t *iter = vmem_next(&start); iter != NULL; iter = vmem_next(iter)) {
@@ -68,7 +68,7 @@ int vmem_write(uint64_t to, const void * from, uint32_t size) {
 }
 
 int vmem_read(void * to, uint64_t from, uint32_t size) {
-	vmem_t *vmem;
+	const vmem_t *vmem;
 	int result = VMEM_ERR_VMEMNOTFOUND;
 	vmem_iter_t start = {0};
 	for (vmem_iter_t *iter = vmem_next(&start); iter != NULL; iter = vmem_next(iter)) {
@@ -89,7 +89,7 @@ int vmem_read(void * to, uint64_t from, uint32_t size) {
 }
 
 void * vmem_cpy(uint64_t to, uint64_t from, uint32_t size) {
-	vmem_t *vmem;
+	const vmem_t *vmem;
 	vmem_iter_t start = {0};
 	for (vmem_iter_t *iter = vmem_next(&start); iter != NULL; iter = vmem_next(iter)) {
 		vmem = vmem_from_iter(iter);
@@ -117,9 +117,9 @@ void * vmem_cpy(uint64_t to, uint64_t from, uint32_t size) {
 
 }
 
-vmem_t * vmem_vaddr_to_vmem(uint64_t vaddr) {
+const vmem_t * vmem_vaddr_to_vmem(uint64_t vaddr) {
 
-	vmem_t *vmem;
+	const vmem_t *vmem;
 	vmem_iter_t start = {0};
 	for (vmem_iter_t *iter = vmem_next(&start); iter != NULL; iter = vmem_next(iter)) {
 		vmem = vmem_from_iter(iter);
@@ -133,7 +133,7 @@ vmem_t * vmem_vaddr_to_vmem(uint64_t vaddr) {
 	return NULL;
 }
 
-int vmem_flush(vmem_t *vmem) {
+int vmem_flush(const vmem_t *vmem) {
 
 	int res = VMEM_ERR_VMEMNOTFOUND;
 	if (vmem) {
@@ -147,7 +147,7 @@ int vmem_flush(vmem_t *vmem) {
 	return res;
 }
 
-vmem_t * vmem_index_to_ptr(int idx) {
+const vmem_t * vmem_index_to_ptr(int idx) {
 	vmem_iter_t start = {0};
 	for (vmem_iter_t *iter = vmem_next(&start); iter != NULL; iter = vmem_next(iter)) {
 		if(iter->idx == idx) {
@@ -157,7 +157,7 @@ vmem_t * vmem_index_to_ptr(int idx) {
 	return NULL;
 }
 
-int vmem_ptr_to_index(vmem_t * vmem) {
+int vmem_ptr_to_index(const vmem_t * vmem) {
 	vmem_iter_t start = {0};
 	for (vmem_iter_t *iter = vmem_next(&start); iter != NULL; iter = vmem_next(iter)) {
 		if(iter->current == vmem) {
@@ -168,8 +168,8 @@ int vmem_ptr_to_index(vmem_t * vmem) {
 }
 
 static vmem_iter_t g_start = {
-	.start = (vmem_t *) &__start_vmem,
-	.stop = (vmem_t *) &__stop_vmem,
+	.start = (const vmem_t *) &__start_vmem,
+	.stop = (const vmem_t *) &__stop_vmem,
 	.current = NULL,
 	.idx = 0,
 	.next = NULL
@@ -203,15 +203,15 @@ vmem_iter_t *vmem_next(vmem_iter_t * iter) {
 	return iter;
 }
 
-vmem_t *vmem_from_iter(vmem_iter_t * iter) {
-	vmem_t *res = NULL;
+const vmem_t *vmem_from_iter(vmem_iter_t * iter) {
+	const vmem_t *res = NULL;
 	if(iter) {
 		res = iter->current;
 	}
 	return res;
 }
 
-void vmem_add(vmem_t * start, vmem_t * stop) {
+void vmem_add(const vmem_t * start, const vmem_t * stop) {
 	/* Handle case when host application has no VMEM (its __start_vmem/__stop_vmem are NULL) */
 	if(NULL == g_start.start) {
 		g_start.start = start;
