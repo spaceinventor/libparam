@@ -94,10 +94,6 @@ void param_list_save(const char * const filename, int node, int skip_node);
  */
 void param_list_save_wildcard(const char * const filename, int node, int skip_node, const char * const name_wildcard);
 
-/* From param_list_store_vmem.c */
-void param_list_store_vmem_save(vmem_t * vmem);
-void param_list_store_vmem_load(vmem_t * vmem);
-
 /* From param_list.c */
 void list_add_output(uint32_t mask, FILE * out);
 void list_add_output_user_flags(uint32_t mask, FILE * out);
