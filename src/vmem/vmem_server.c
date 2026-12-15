@@ -192,7 +192,7 @@ void vmem_server_handler(csp_conn_t * conn)
 
 		if (result == 0) {
 			// Now flush the VMEM cache associated with the address, if any
-			vmem_t *vmem = vmem_vaddr_to_vmem(address);
+			const vmem_t *vmem = vmem_vaddr_to_vmem(address);
 			result = vmem_flush(vmem);
 		}
 
@@ -215,7 +215,7 @@ void vmem_server_handler(csp_conn_t * conn)
 
 			int i = 0;
 			packet->length = 0;
-			vmem_t *vmem;
+			const vmem_t *vmem;
 
 			vmem_iter_t start = {0};
 			for (vmem_iter_t *iter = vmem_next(&start); iter != NULL; iter = vmem_next(iter), i++) {
@@ -236,7 +236,7 @@ void vmem_server_handler(csp_conn_t * conn)
 
 			int i = 0;
 			packet->length = 0;
-			vmem_t *vmem;
+			const vmem_t *vmem;
 			vmem_iter_t start = {0};
 			for (vmem_iter_t *iter = vmem_next(&start); iter != NULL; iter = vmem_next(iter), i++) {
 				vmem = vmem_from_iter(iter);
@@ -261,7 +261,7 @@ void vmem_server_handler(csp_conn_t * conn)
 			packet->data[0] = 0b01000000; /* First packet */
 			list = (vmem_list3_t *)&packet->data[packet->length];
 
-			vmem_t *vmem;
+			const vmem_t *vmem;
 			vmem_iter_t start = {0};
 			for (vmem_iter_t *iter = vmem_next(&start); iter != NULL; iter = vmem_next(iter)) {
 				vmem = vmem_from_iter(iter);
@@ -297,7 +297,7 @@ void vmem_server_handler(csp_conn_t * conn)
 
 	} else if ((request->type == VMEM_SERVER_RESTORE) || (request->type == VMEM_SERVER_BACKUP)) {
 
-		vmem_t * vmem = vmem_index_to_ptr(request->vmem.vmem_id);
+		const vmem_t * vmem = vmem_index_to_ptr(request->vmem.vmem_id);
 		int result;
 		if (request->type == VMEM_SERVER_BACKUP) {
 			if (unlocked == 1 && vmem->backup != NULL) {
