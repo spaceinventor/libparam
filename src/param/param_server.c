@@ -69,7 +69,7 @@ static void __send(struct param_serve_context *ctx, int end) {
 	csp_sendto_reply(ctx->request, ctx->response, CSP_O_SAME);
 }
 
-static int __add(struct param_serve_context *ctx, param_t * param, int offset) {
+static int __add(struct param_serve_context *ctx, const param_t * param, int offset) {
 
 	int result = param_queue_add(&ctx->q_response, param, offset, NULL);
 	if (result != 0) {
@@ -161,7 +161,7 @@ static void param_serve_pull_request(csp_packet_t * request, int all, int versio
 	} else {
 
 		/* Loop the full parameter list */
-		param_t * param;
+		const param_t * param;
 		param_list_iterator i = {0};
 		while ((param = param_list_iterate(&i)) != NULL) {
 			if (param->mask & PM_HIDDEN) {

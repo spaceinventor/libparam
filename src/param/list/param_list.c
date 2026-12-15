@@ -33,7 +33,7 @@
 static SLIST_HEAD(param_list_head_s, param_s) param_list_head = {0};
 #endif
 
-uint8_t param_is_static(param_t * param) {
+uint8_t param_is_static(const param_t * param) {
 
 	__attribute__((weak)) extern param_t __start_param;
 	__attribute__((weak)) extern param_t __stop_param;
