@@ -22,7 +22,7 @@ int vmem_mmap_write(vmem_t * vmem, uint64_t addr, const void * datain, uint32_t 
 	__attribute__((section("vmem"))) \
 	__attribute__((__aligned__(__alignof__(vmem_t)))) \
 	__attribute__((used)) \
-	vmem_t vmem_mmap_##name_in = { \
+	const vmem_t vmem_mmap_##name_in = { \
 		.type = VMEM_TYPE_FILE, \
 		.read = vmem_mmap_read, \
 		.write = vmem_mmap_write, \
