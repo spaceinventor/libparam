@@ -45,7 +45,7 @@ int vmem_file_write(const vmem_t * vmem, uint64_t addr, const void * datain, uin
 	__attribute__((section("vmem"))) \
  	__attribute__((aligned(__alignof__(vmem_t)))) \
  	__attribute__((used)) \
-	vmem_t vmem_##name_in = { \
+	const vmem_t vmem_##name_in = { \
 		.type = VMEM_TYPE_FILE, \
 		.read = vmem_file_read, \
 		.write = vmem_file_write, \
@@ -65,7 +65,7 @@ int vmem_file_write(const vmem_t * vmem, uint64_t addr, const void * datain, uin
 	__attribute__((section("vmem"))) \
  	__attribute__((aligned(__alignof__(vmem_t)))) \
  	__attribute__((used)) \
-	vmem_t vmem_##name_in = { \
+	const vmem_t vmem_##name_in = { \
 		.type = VMEM_TYPE_FILE, \
 		.read = vmem_file_read, \
 		.write = vmem_file_write, \

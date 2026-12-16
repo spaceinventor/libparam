@@ -42,7 +42,7 @@ typedef struct {
 	__attribute__((section("vmem"))) \
 	__attribute__((__aligned__(__alignof__(vmem_t)))) \
 	__attribute__((used)) \
-	vmem_t vmem_##name_in = { \
+	const vmem_t vmem_##name_in = { \
 		.type = VMEM_TYPE_RAM, \
 		.read = NULL, \
 		.write = NULL, \
@@ -69,7 +69,7 @@ typedef struct {
     __attribute__((section("vmem"))) \
 	__attribute__((__aligned__(__alignof__(vmem_t)))) \
     __attribute__((used)) \
-    vmem_t vmem_##name_in = { \
+    const vmem_t vmem_##name_in = { \
         .type = VMEM_TYPE_RAM, \
         .read = NULL, \
         .write = NULL, \
