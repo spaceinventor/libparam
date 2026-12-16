@@ -225,6 +225,31 @@ typedef struct param_s {
 		.timestamp = &_timestamp_##_name, \
 	};
 
+#define PARAM_DEFINE_REMOTE_CB(_id, _name, _nodeaddr, _type, _array_count, _array_step, _flags, _callback, _unit, _physaddr, _docstr) \
+	; /* Catch const param defines */ \
+	csp_timestamp_t _timestamp_##_name = { .tv_sec = 0, .tv_nsec = 0 }; \
+	__attribute__((section("param"))) \
+	__attribute__((used, no_reorder)) \
+	__attribute__((aligned(__alignof__(param_t)))) \
+	const param_t _name = { \
+		.id = _id, \
+		.node = _nodeaddr, \
+		.type = _type, \
+		.mask = _flags | PM_REMOTE, \
+		.name = (char *) #_name, \
+		.unit = _unit, \
+		.docstr = _docstr, \
+		.addr = _physaddr, \
+		.vaddr = 0, \
+		.vmem = NULL, \
+		.array_size = _array_count < 1 ? 1 : _array_count, \
+		.array_step = _array_step, \
+		.callback = _callback, \
+		.timestamp = &_timestamp_##_name, \
+	};
+
+
+
 /* Native getter functions, will return native types */
 #define PARAM_GET(type, name) \
 	type param_get_##name(const param_t * param); \
