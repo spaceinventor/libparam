@@ -87,6 +87,11 @@ typedef enum {
 #define PM_KEYCONF               (6 << 16) //! Known as 6 in elfparse and genparamtable
 
 
+#define PARAM_MAX_NAME_LEN 36
+#define PARAM_MAX_UNIT_LEN 10
+#define PARAM_MAX_HELP_LEN 150
+
+
 /**
  * Parameter description structure
  * Note: this is not packed in order to maximise run-time efficiency
@@ -137,6 +142,9 @@ typedef struct param_s {
  */
 #define PARAM_DEFINE_STATIC_RAM(_id, _name, _type, _array_count, _array_step, _flags, _callback, _unit, _physaddr, _docstr) \
 	; /* Catch const param defines */ \
+	_Static_assert(sizeof(#_name) <= PARAM_MAX_NAME_LEN, "param: name too long: "#_name); \
+	_Static_assert(sizeof(_unit) <= PARAM_MAX_UNIT_LEN, "param: unit too long: "#_unit); \
+	_Static_assert(sizeof(_docstr) <= PARAM_MAX_HELP_LEN, "param: docstr too long: "#_docstr); \
 	csp_timestamp_t _timestamp_##_name = { .tv_sec = 0, .tv_nsec = 0 }; \
 	uint16_t _node_##_name = 0; \
 	__attribute__((section("param"))) \
@@ -161,6 +169,9 @@ typedef struct param_s {
 
 #define PARAM_DEFINE_STATIC_VMEM(_id, _name, _type, _array_count, _array_step, _flags, _callback, _unit, _vmem_name, _vmem_addr, _docstr) \
 	; /* Catch const param defines */ \
+	_Static_assert(sizeof(#_name) <= PARAM_MAX_NAME_LEN, "param: name too long: "#_name); \
+	_Static_assert(sizeof(_unit) <= PARAM_MAX_UNIT_LEN, "param: unit too long: "#_unit); \
+	_Static_assert(sizeof(_docstr) <= PARAM_MAX_HELP_LEN, "param: docstr too long: "#_docstr); \
 	csp_timestamp_t _timestamp_##_name = { .tv_sec = 0, .tv_nsec = 0 }; \
 	uint16_t _node_##_name = 0; \
 	__attribute__((section("param"))) \
@@ -187,6 +198,8 @@ typedef struct param_s {
 
 #define PARAM_DEFINE_REMOTE(_id, _name, _nodeaddr, _type, _array_count, _array_step, _flags, _physaddr, _docstr) \
 	; /* Catch const param defines */ \
+	_Static_assert(sizeof(#_name) <= PARAM_MAX_NAME_LEN, "param: name too long: "#_name); \
+	_Static_assert(sizeof(_docstr) <= PARAM_MAX_HELP_LEN, "param: docstr too long: "#_docstr); \
 	csp_timestamp_t _timestamp_##_name = { .tv_sec = 0, .tv_nsec = 0 }; \
 	__attribute__((section("param"))) \
 	__attribute__((used, no_reorder)) \
@@ -208,6 +221,8 @@ typedef struct param_s {
 
 #define PARAM_DEFINE_REMOTE_DYNAMIC(_id, _name, _node, _type, _array_count, _array_step, _flags, _physaddr, _docstr) \
 	; /* Catch const param defines */ \
+	_Static_assert(sizeof(#_name) <= PARAM_MAX_NAME_LEN, "param: name too long: "#_name); \
+	_Static_assert(sizeof(_docstr) <= PARAM_MAX_HELP_LEN, "param: docstr too long: "#_docstr); \
 	csp_timestamp_t _timestamp_##_name = { .tv_sec = 0, .tv_nsec = 0 }; \
 	uint16_t _node_##_name = _node; \
 	param_t _name = { \
